@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snacks4scoob</title>
+<meta name="description" content="Grab a snack. Stay a while. Streams, videos and clips from Snacks4scoob.">
+<meta name="theme-color" content="#0A0F1C">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!-- Preview card when the link is shared on X, Discord, iMessage etc. -->
+<meta property="og:title" content="Snacks4scoob">
+<meta property="og:description" content="Grab a snack. Stay a while.">
+<meta property="og:image" content="https://snacks4scoob.github.io/og-image.png">
+<meta property="og:url" content="https://snacks4scoob.github.io/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root { --orange:#FF8A1F; --orange-light:#FFB347; --blue:#2B8CFF; --blue-light:#7CC4FF; --ink:#0A0F1C; --ink-2:#111A2E; --text:#F2F5FA; --muted:#9AA8C2; }
+  @property --angle { syntax:'<angle>'; initial-value:0deg; inherits:false; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { background:var(--ink); }
+  body { min-height:100vh; font-family:'Poppins','Segoe UI',Arial,sans-serif; color:var(--text); overflow-x:hidden; }
+
+  /* background */
+  .bg { position:fixed; inset:0; z-index:-1; overflow:hidden; background:radial-gradient(ellipse at 50% 30%, var(--ink-2), var(--ink) 70%); }
+  .blob { position:absolute; width:70vmax; height:70vmax; border-radius:50%; filter:blur(110px); opacity:.3; }
+  .blob.o { background:var(--orange); left:-30vmax; top:-30vmax; animation:d1 24s ease-in-out infinite alternate; }
+  .blob.b { background:var(--blue); right:-30vmax; bottom:-35vmax; animation:d2 28s ease-in-out infinite alternate; }
+  @keyframes d1 { to { transform:translate(25vmax,15vmax) scale(1.1); } }
+  @keyframes d2 { to { transform:translate(-25vmax,-15vmax) scale(1.15); } }
+  .grid { position:absolute; inset:0; opacity:.06; background-image:radial-gradient(var(--text) 1px, transparent 1px); background-size:36px 36px;
+    -webkit-mask-image:radial-gradient(ellipse at center,#000 20%,transparent 70%); mask-image:radial-gradient(ellipse at center,#000 20%,transparent 70%); }
+  canvas { position:absolute; inset:0; width:100%; height:100%; }
+
+  /* layout */
+  main { max-width:460px; margin:0 auto; padding:56px 22px 40px; display:flex; flex-direction:column; align-items:center; text-align:center; }
+  .badge { position:relative; width:150px; height:150px; display:grid; place-items:center; animation:float 6s ease-in-out infinite, pop .8s cubic-bezier(.2,1.5,.4,1) both; }
+  .badge img { width:118px; height:118px; position:relative; z-index:1; filter:drop-shadow(0 12px 30px rgba(255,138,31,.35)); }
+  .ring { position:absolute; inset:0; border-radius:50%;
+    background:conic-gradient(from var(--angle), transparent 0 20%, var(--orange) 35%, transparent 50% 70%, var(--blue) 85%, transparent);
+    -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px)); mask:radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+    animation:spin 5s linear infinite; }
+  @keyframes spin { to { --angle:360deg; } }
+  @keyframes float { 0%,100% { translate:0 0; } 50% { translate:0 -8px; } }
+  @keyframes pop { from { opacity:0; transform:scale(.6) rotate(-30deg); } to { opacity:1; transform:none; } }
+
+  h1 { margin-top:18px; font-size:clamp(34px, 10vw, 44px); font-weight:800; letter-spacing:-1px; line-height:1.05; }
+  h1 .s { color:var(--orange); } h1 .c { color:var(--blue); }
+  .tag { margin-top:8px; font-size:17px; color:var(--muted); }
+  .tag b { color:var(--text); font-weight:600; }
+  .live { margin-top:18px; display:inline-flex; align-items:center; gap:10px; padding:8px 16px; border-radius:999px; font-size:13px; font-weight:600; letter-spacing:2px;
+    background:rgba(17,26,46,.75); border:1px solid rgba(255,255,255,.08); color:var(--muted); }
+  .live i { width:8px; height:8px; border-radius:50%; background:#FF4D4D; box-shadow:0 0 0 0 rgba(255,77,77,.6); animation:pulse 2s infinite; }
+  .live em { font-style:normal; color:var(--text); }
+  @keyframes pulse { 70% { box-shadow:0 0 0 8px rgba(255,77,77,0); } 100% { box-shadow:0 0 0 0 rgba(255,77,77,0); } }
+  .live small { display:block; font-size:11px; letter-spacing:1px; margin-top:2px; color:var(--muted); font-weight:400; }
+
+  .links { width:100%; margin-top:30px; display:flex; flex-direction:column; gap:14px; }
+  .links a { --c:var(--orange); position:relative; display:flex; align-items:center; gap:16px; padding:16px 20px; border-radius:18px; text-decoration:none; color:var(--text);
+    background:linear-gradient(120deg, rgba(17,26,46,.92), rgba(10,15,28,.92)); border:1px solid rgba(255,255,255,.07);
+    box-shadow:0 10px 30px rgba(0,0,0,.35); overflow:hidden; isolation:isolate;
+    opacity:0; transform:translateY(16px); animation:rise .6s cubic-bezier(.2,.9,.25,1.1) forwards;
+    transition:transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+  .links a:nth-child(2n) { --c:var(--blue); }
+  .links a::before { content:''; position:absolute; inset:0; z-index:-1; border-radius:18px; padding:2px;
+    background:conic-gradient(from var(--angle), var(--orange), var(--blue), var(--orange));
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    opacity:0; transition:opacity .3s; animation:spin 4s linear infinite; }
+  .links a::after { content:''; position:absolute; top:0; bottom:0; width:40%; left:-50%; z-index:-1;
+    background:linear-gradient(100deg, transparent, rgba(255,255,255,.08), transparent); transition:left .6s ease; }
+  .links a:hover, .links a:focus-visible { transform:translateY(-3px); box-shadow:0 16px 40px rgba(0,0,0,.45), 0 0 30px -8px var(--c); outline:none; }
+  .links a:hover::before, .links a:focus-visible::before { opacity:1; }
+  .links a:hover::after { left:120%; }
+  .links a:active { transform:scale(.98); }
+  @keyframes rise { to { opacity:1; transform:none; } }
+  .ico { flex:none; width:46px; height:46px; border-radius:14px; display:grid; place-items:center; background:color-mix(in srgb, var(--c) 16%, transparent); color:var(--c); }
+  .ico svg { width:22px; height:22px; fill:currentColor; }
+  .txt { flex:1; text-align:left; }
+  .txt b { display:block; font-size:17px; font-weight:600; }
+  .txt span { font-size:13px; color:var(--muted); }
+  .arrow { color:var(--muted); font-size:20px; transition:transform .25s, color .25s; }
+  .links a:hover .arrow { transform:translateX(4px); color:var(--c); }
+
+  footer { margin-top:36px; font-size:12px; color:#5C6A85; letter-spacing:1px; }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } .links a { opacity:1; transform:none; } }
+</style>
+</head>
+<body>
+<div class="bg"><div class="blob o"></div><div class="blob b"></div><div class="grid"></div><canvas id="embers"></canvas></div>
+
+<main>
+  <div class="badge"><div class="ring"></div><img src="badge.png" alt="Snacks4scoob logo"></div>
+  <h1><span class="s">SNACKS</span>4<span class="c">SCOOB</span></h1>
+  <p class="tag">Grab a snack. <b>Stay a while.</b></p>
+  <div class="live"><i></i><span><em>LIVE TUE · SAT · SUN</em><small>plus the odd bonus Friday or Monday</small></span></div>
+
+  <!--
+    YOUR LINKS: to add one (e.g. Twitch), copy a whole <a>...</a> block, change the href,
+    the name, the small text and the icon. Colours alternate orange/blue automatically.
+  -->
+  <nav class="links">
+    <a href="https://www.youtube.com/@snax4scoob" target="_blank" rel="noopener">
+      <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></span>
+      <span class="txt"><b>YouTube</b><span>Episodes, explainers and Shorts</span></span><span class="arrow">→</span>
+    </a>
+    <a href="https://www.tiktok.com/@snacks4scoob" target="_blank" rel="noopener">
+      <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></span>
+      <span class="txt"><b>TikTok</b><span>The best deaths, drops and fails</span></span><span class="arrow">→</span>
+    </a>
+    <a href="https://x.com/snacks4scoob" target="_blank" rel="noopener">
+      <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></span>
+      <span class="txt"><b>X</b><span>Going-live alerts and updates</span></span><span class="arrow">→</span>
+    </a>
+  </nav>
+
+  <footer>@SNACKS4SCOOB</footer>
+</main>
+
+<script>
+  // stagger the buttons in
+  document.querySelectorAll('.links a').forEach((a, i) => a.style.animationDelay = (0.35 + i * 0.1) + 's');
+
+  // drifting orange and blue sparks (paused when the tab is hidden; skipped for reduced motion)
+  (function () {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const cv = document.getElementById('embers'), ctx = cv.getContext('2d');
+    const cols = ['255,138,31', '255,179,71', '43,140,255', '124,196,255'];
+    let W, H, sparks = [];
+    function size() { W = cv.width = innerWidth; H = cv.height = innerHeight; }
+    function spawn(any) { return { x: Math.random() * W, y: any ? Math.random() * H : H + 10, r: .8 + Math.random() * 2, v: .2 + Math.random() * .5, s: Math.random() * 6.3, c: cols[Math.random() * 4 | 0], a: .2 + Math.random() * .5 }; }
+    size(); addEventListener('resize', size);
+    const N = Math.min(60, Math.round(W * H / 18000));
+    for (let i = 0; i < N; i++) sparks.push(spawn(true));
+    (function tick() {
+      ctx.clearRect(0, 0, W, H);
+      for (let i = 0; i < sparks.length; i++) {
+        const p = sparks[i]; p.y -= p.v; p.s += .01; p.x += Math.sin(p.s) * .3;
+        if (p.y < -10) sparks[i] = spawn(false);
+        ctx.beginPath(); ctx.fillStyle = `rgba(${p.c},${p.a * Math.min(1, p.y / 200)})`; ctx.arc(p.x, p.y, p.r, 0, 6.3); ctx.fill();
+      }
+      requestAnimationFrame(tick);
+    })();
+  })();
+</script>
+</body>
+</html>
