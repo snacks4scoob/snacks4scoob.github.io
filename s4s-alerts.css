@@ -1,8 +1,11 @@
-/* Snacks4scoob alerts for Firebot's "Show HTML" effect. Hosted on snacks4scoob.github.io */
+/* Snacks4scoob alerts for Firebot's "Show HTML" effect. Hosted on snacks4scoob.github.io
+   Size and placement: change --s4s-size (1 = full size) and --s4s-top below. Cards centre themselves horizontally. */
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap');
 @property --s4s-angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
 .s4s, .s4s * { box-sizing: border-box; margin: 0; padding: 0; }
-.s4s { --c: #FF8A1F; --c2: #FFB347; position: relative; width: 780px; height: 190px; font-family: 'Poppins', 'Segoe UI', Arial, sans-serif; color: #F2F5FA; }
+.s4s { --c: #FF8A1F; --c2: #FFB347; --s4s-size: .75; --s4s-top: 40px;
+  position: fixed; left: 50%; top: var(--s4s-top); transform: translateX(-50%) scale(var(--s4s-size)); transform-origin: top center;
+  width: 780px; height: 190px; font-family: 'Poppins', 'Segoe UI', Arial, sans-serif; color: #F2F5FA; }
 .s4s.sub, .s4s.raid, .s4s.gift { --c: #2B8CFF; --c2: #7CC4FF; }
 .s4s .card { position: absolute; inset: 0; border-radius: 26px; overflow: hidden;
   background: linear-gradient(120deg, rgba(17,26,46,.96), rgba(10,15,28,.96));
