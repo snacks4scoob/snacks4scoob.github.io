@@ -112,7 +112,7 @@
   <nav class="links">
     <a href="https://www.twitch.tv/snacks4scoob" target="_blank" rel="noopener" id="twitchLink">
       <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0 1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg></span>
-      <span class="txt"><b>Twitch</b><span id="twitchSub">Watch live: Path of Exile 2, no guides</span></span><span class="now">LIVE NOW</span><span class="arrow">→</span>
+      <span class="txt"><b>Twitch</b><span id="twitchSub">Catch the streams live</span></span><span class="now">LIVE NOW</span><span class="arrow">→</span>
     </a>
     <a href="https://www.youtube.com/@snax4scoob" target="_blank" rel="noopener">
       <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></span>
@@ -164,7 +164,7 @@
     const title = document.getElementById('liveTitle'), sub = document.getElementById('liveSub'), tsub = document.getElementById('twitchSub');
     const orig = [title.textContent, sub.textContent, tsub.textContent];
     let anchor = null;
-    function show(live, uptime) {
+    function show(live, uptime, game) {
       link.classList.toggle('is-live', live);
       if (live && !anchor) {          // turn the schedule pill into a "watch now" link
         anchor = document.createElement('a'); anchor.className = 'live on'; anchor.href = link.href;
@@ -175,13 +175,20 @@
       }
       title.textContent = live ? 'LIVE NOW ON TWITCH' : orig[0];
       sub.textContent = live ? 'Tap to watch · on for ' + uptime : orig[1];
-      tsub.textContent = live ? 'Live right now: come hang out' : orig[2];
+      tsub.textContent = !live ? orig[2] : game ? 'Live now: ' + game : 'Live right now: come hang out';
     }
     async function check() {
       try {
         const t = (await (await fetch('https://decapi.me/twitch/uptime/' + CHANNEL, { cache: 'no-store' })).text()).trim();
         const live = t && !/offline|error|not found/i.test(t);
-        show(!!live, t.replace(/, \d+ seconds?$/, '').replace(/ seconds?$/, 's'));
+        let game = '';
+        if (live) {   // what's on screen right now (the category set on Twitch)
+          try {
+            game = (await (await fetch('https://decapi.me/twitch/game/' + CHANNEL, { cache: 'no-store' })).text()).trim();
+            if (/error|not found|offline/i.test(game) || game.length > 60) game = '';
+          } catch { game = ''; }
+        }
+        show(!!live, t.replace(/, \d+ seconds?$/, '').replace(/ seconds?$/, 's'), game);
       } catch { /* leave it as it is */ }
     }
     check(); setInterval(check, 60000);
