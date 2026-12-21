@@ -161,7 +161,7 @@
     })();
   })();
 
-  // ---- "LIVE NOW": checks Twitch every minute (decapi.me answers "<name> is offline" or the uptime) ----
+  // ---- "LIVE NOW": checks Twitch every minute (api.ivr.fi first, decapi.me as a backup) ----
   (function () {
     const CHANNEL = 'snacks4scoob';
     const box = document.getElementById('live'), link = document.getElementById('twitchLink');
@@ -181,19 +181,33 @@
       sub.textContent = live ? 'Tap to watch · on for ' + uptime : orig[1];
       tsub.textContent = !live ? orig[2] : game ? 'Live now: ' + game : 'Live right now: come hang out';
     }
+    function since(iso) {
+      const m = Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 60000));
+      return m < 60 ? m + ' min' : Math.floor(m / 60) + 'h ' + String(m % 60).padStart(2, '0') + 'm';
+    }
+    async function viaIvr() {   // api.ivr.fi reads Twitch directly: quickest to notice you went live
+      const j = await (await fetch('https://api.ivr.fi/v2/twitch/user?login=' + CHANNEL, { cache: 'no-store' })).json();
+      const s = Array.isArray(j) && j[0] ? j[0].stream : undefined;
+      if (s === undefined) throw new Error('no answer');
+      return s ? { live: true, uptime: since(s.createdAt), game: (s.game && s.game.displayName) || '' } : { live: false };
+    }
+    async function viaDecapi() {   // backup; the ?t= stops it handing back an old cached "offline"
+      const t = (await (await fetch('https://decapi.me/twitch/uptime/' + CHANNEL + '?t=' + Date.now(), { cache: 'no-store' })).text()).trim();
+      const live = !!t && !/offline|error|not found/i.test(t);
+      let game = '';
+      if (live) {
+        try {
+          game = (await (await fetch('https://decapi.me/twitch/game/' + CHANNEL + '?t=' + Date.now(), { cache: 'no-store' })).text()).trim();
+          if (/error|not found|offline/i.test(game) || game.length > 60) game = '';
+        } catch { game = ''; }
+      }
+      return { live, uptime: t.replace(/, \d+ seconds?$/, '').replace(/ seconds?$/, 's'), game };
+    }
     async function check() {
-      try {
-        const t = (await (await fetch('https://decapi.me/twitch/uptime/' + CHANNEL, { cache: 'no-store' })).text()).trim();
-        const live = t && !/offline|error|not found/i.test(t);
-        let game = '';
-        if (live) {   // what's on screen right now (the category set on Twitch)
-          try {
-            game = (await (await fetch('https://decapi.me/twitch/game/' + CHANNEL, { cache: 'no-store' })).text()).trim();
-            if (/error|not found|offline/i.test(game) || game.length > 60) game = '';
-          } catch { game = ''; }
-        }
-        show(!!live, t.replace(/, \d+ seconds?$/, '').replace(/ seconds?$/, 's'), game);
-      } catch { /* leave it as it is */ }
+      let r = null;
+      try { r = await viaIvr(); } catch { r = null; }
+      if (!r || !r.live) { try { const d = await viaDecapi(); if (!r || d.live) r = d; } catch { /* keep what we have */ } }
+      if (r) show(r.live, r.uptime || '', r.game || '');
     }
     check(); setInterval(check, 60000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
